@@ -87,6 +87,17 @@
         android:localeConfig="@xml/locales_config"
         android:process="${launcherProcessName}">
 
+        <!-- System power events only. The receiver also checks that we remain the chosen Home. -->
+        <receiver
+            android:name=".StartupReceiver"
+            android:exported="true"
+            android:permission="android.permission.DEVICE_POWER">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="mitv.action.STR_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
