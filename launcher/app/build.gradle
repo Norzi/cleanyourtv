@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+// Local opt-in for old Xiaomi firmware whose STR wake broadcast omits
+// FLAG_RECEIVER_INCLUDE_BACKGROUND. Keep the normal Android 14 target by default.
+def legacyXiaomiWake = providers.gradleProperty('legacyXiaomiWake').getOrElse('false').toBoolean()
+
 android {
     namespace 'com.gathin.tvhome'
     compileSdk 34
@@ -12,7 +16,7 @@ android {
         // ColorOS TV: docs/devices/oppo-k9-55-oppocnm632.md (com.oneplus.tv.launcher2).
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
-        targetSdk 34
+        targetSdk legacyXiaomiWake ? 25 : 34
         versionCode 17
         versionName '3.8'
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
@@ -24,6 +28,11 @@ android {
             // Default: the applicationId (system default, a no-op); override with :home for MFTP0.
             launcherProcessName: providers.gradleProperty('launcherProcessName').getOrElse(providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')),
         ]
+    }
+
+    lint {
+        // This legacy profile is sideloaded locally, not submitted to Google Play.
+        if (legacyXiaomiWake) disable 'ExpiredTargetSdkVersion'
     }
 
     buildTypes {
